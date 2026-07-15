@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-cream text-canopy-900 font-body antialiased;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-display;
+  }
+
+  /* Visible keyboard focus, kept consistent across the app */
+  :focus-visible {
+    outline: 2px solid theme("colors.canopy.500");
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-canopy-600 px-6 py-3
+           text-sm font-semibold text-white shadow-sm transition-all duration-200
+           hover:bg-canopy-700 hover:shadow-md active:scale-[0.98]
+           disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-canopy-300
+           bg-white px-6 py-3 text-sm font-semibold text-canopy-700 transition-all duration-200
+           hover:border-canopy-500 hover:bg-canopy-50 active:scale-[0.98];
+  }
+
+  .card {
+    @apply rounded-2xl border border-canopy-100 bg-white shadow-sm;
+  }
+
+  .input-field {
+    @apply w-full rounded-xl border border-canopy-200 bg-white px-4 py-2.5 text-sm text-canopy-900
+           placeholder:text-canopy-400 transition-colors duration-150
+           focus:border-canopy-500 focus:outline-none focus:ring-2 focus:ring-canopy-100;
+  }
+
+  .section-eyebrow {
+    @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-canopy-600;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

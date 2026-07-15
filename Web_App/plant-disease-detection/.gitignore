@@ -1,0 +1,24 @@
+# ---------- Backend (Python) ----------
+backend/venv/
+backend/.venv/
+backend/__pycache__/
+backend/**/__pycache__/
+backend/*.pyc
+backend/.env
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# ---------- ML model (large binary — see README for hosting instructions) ----------
+backend/app/ml/trained_model.keras
+
+# ---------- Frontend (Node) ----------
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.local
+
+# ---------- Editor / OS ----------
+.vscode/
+.idea/
+.DS_Store
+*.log
