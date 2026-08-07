@@ -7,10 +7,10 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // On first load, restore session from localStorage (if present).
+  // On first load, restore session from sessionStorage (if present).
   useEffect(() => {
-    const storedUser = localStorage.getItem("user");
-    const token = localStorage.getItem("token");
+    const storedUser = sessionStorage.getItem("user");
+    const token = sessionStorage.getItem("token");
     if (storedUser && token) {
       setUser(JSON.parse(storedUser));
     }
@@ -18,8 +18,8 @@ export function AuthProvider({ children }) {
   }, []);
 
   const persistSession = (data) => {
-    localStorage.setItem("token", data.access_token);
-    localStorage.setItem("user", JSON.stringify(data.user));
+    sessionStorage.setItem("token", data.access_token);
+    sessionStorage.setItem("user", JSON.stringify(data.user));
     setUser(data.user);
   };
 
@@ -36,8 +36,8 @@ export function AuthProvider({ children }) {
   }, []);
 
   const logout = useCallback(() => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("user");
     setUser(null);
   }, []);
 

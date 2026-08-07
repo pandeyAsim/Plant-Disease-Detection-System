@@ -37,7 +37,7 @@ class MLService:
         method so that importing this module doesn't force TensorFlow
         to load until it's actually needed.
         """
-        import tensorflow as tf  # lazy import: keeps startup/tests fast if model unused
+        import tensorflow as tf  
 
         model_path = Path(settings.model_path)
         if not model_path.exists():

@@ -86,19 +86,49 @@ async def predict(
     plant_name, disease_name = _split_class_label(class_label)
 
     # ---- Look up (or lazily create) the matching Disease record ----
-    disease = db.query(Disease).filter(Disease.disease_name == disease_name).first()
+    # Match on BOTH plant_name and disease_name: disease names like "healthy"
+    # or "Bacterial spot" are shared across many plants, so disease_name
+    # alone is not a reliable key (see Disease model docstring).
+    disease = (
+        db.query(Disease)
+        .filter(Disease.plant_name == plant_name, Disease.disease_name == disease_name)
+        .first()
+    )
     if disease is None:
         # Fallback so the app never breaks if the seed data doesn't yet
-        # cover a class the model predicts.
-        disease = Disease(
-            plant_name=plant_name,
-            disease_name=disease_name,
-            description="Detailed information for this disease has not been added yet.",
-            symptoms="Not available.",
-            causes="Not available.",
-            treatment="Not available.",
-            prevention="Not available.",
-        )
+        # cover a class the model predicts. Persisted so future predictions
+        # of this same class reuse the same friendly fallback row instead of
+        # creating duplicates.
+        if disease_name == "Unknown":
+            # The model's class label didn't follow the expected
+            # "Plant___Disease" format, so we don't reliably know the plant
+            # or the disease -- fall back to generic plant care guidance.
+            disease = Disease(
+                plant_name=plant_name,
+                disease_name=disease_name,
+                description="We couldn't confidently identify the plant or disease from this image.",
+                symptoms="Not enough information was available to determine specific symptoms.",
+                causes="Not enough information was available to determine a specific cause.",
+                treatment="No specific treatment information is currently available. Consider consulting a local agricultural specialist.",
+                prevention="Maintain regular watering, balanced fertilization, and routine pest and disease monitoring to help keep your plant healthy.",
+            )
+        else:
+            # We know the plant and the disease label, we just don't have
+            # detailed reference info for it in the database yet.
+            disease = Disease(
+                plant_name=plant_name,
+                disease_name=disease_name,
+                description=(
+                    "This plant appears to have a disease that is currently not included "
+                    "in our information database. Monitor the plant closely, remove infected "
+                    "leaves if necessary, and consult a local agricultural expert for accurate "
+                    "treatment recommendations."
+                ),
+                symptoms="Specific symptom details for this disease are not yet available.",
+                causes="Specific cause details for this disease are not yet available.",
+                treatment="No specific treatment information is currently available. Consider consulting a local agricultural specialist.",
+                prevention="No specific prevention information is currently available. Consider consulting a local agricultural specialist.",
+            )
         db.add(disease)
         db.commit()
         db.refresh(disease)

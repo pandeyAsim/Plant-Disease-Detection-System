@@ -5,10 +5,9 @@ import toast from "react-hot-toast";
 
 import { useAuth } from "../context/AuthContext.jsx";
 import { getHistory } from "../services/predictionService";
+import { resolveImageUrl } from "../utils/imageUrl";
 import Card from "../components/Card.jsx";
 import Spinner from "../components/Spinner.jsx";
-
-const API_ORIGIN = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
 
 function formatDate(dateString) {
   return new Date(dateString).toLocaleDateString(undefined, {
@@ -104,11 +103,13 @@ export default function Dashboard() {
                 <div className="mt-4 space-y-3">
                   {recent.map((item) => (
                     <Card key={item.id} className="flex items-center gap-4 !p-3">
-                      <img
-                        src={`${API_ORIGIN}/${item.image_path}`}
-                        alt={item.disease_name}
-                        className="h-14 w-14 rounded-lg object-cover bg-canopy-50"
-                      />
+                      {resolveImageUrl(item.image_path) && (
+                        <img
+                          src={resolveImageUrl(item.image_path)}
+                          alt={item.disease_name}
+                          className="h-14 w-14 shrink-0 rounded-lg object-cover bg-canopy-50"
+                        />
+                      )}
                       <div className="flex-1">
                         <p className="text-xs font-medium uppercase tracking-wide text-canopy-500">
                           {item.plant_name}

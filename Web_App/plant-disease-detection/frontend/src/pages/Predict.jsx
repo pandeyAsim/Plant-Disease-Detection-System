@@ -3,6 +3,7 @@ import { FiUploadCloud, FiX, FiSearch, FiLoader, FiImage } from "react-icons/fi"
 import toast from "react-hot-toast";
 
 import { predictDisease } from "../services/predictionService";
+import { resolveImageUrl } from "../utils/imageUrl";
 import ResultCard from "../components/ResultCard.jsx";
 import Spinner from "../components/Spinner.jsx";
 
@@ -142,7 +143,13 @@ export default function Predict() {
 
       {result && !isLoading && (
         <div className="mt-10">
-          <ResultCard result={result} />
+          {/* Prefer the image the backend actually saved (so it matches what
+              History/Dashboard show later); fall back to the local preview
+              if the API response doesn't include an image path yet. */}
+          <ResultCard
+            result={result}
+            imageUrl={resolveImageUrl(result.image_path || result.image_url) || previewUrl}
+          />
         </div>
       )}
     </div>

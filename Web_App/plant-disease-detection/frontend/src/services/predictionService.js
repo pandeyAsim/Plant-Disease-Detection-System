@@ -33,3 +33,13 @@ export const getDiseaseById = async (id) => {
   const { data } = await api.get(`/disease/${id}`);
   return data;
 };
+
+/**
+ * Fetch a random uploaded prediction image for the public landing page.
+ * Unauthenticated endpoint -- returns only { image_path }, nothing about
+ * who uploaded it or what it was diagnosed as.
+ */
+export const getRandomGalleryImage = async () => {
+  const { data } = await api.get("/gallery/random-image");
+  return data;
+};

@@ -1,7 +1,7 @@
 """
 Seed script for the `diseases` table.
 
-Run this once after setting up the database:
+Run directly:
 
     python seed_diseases.py
 
@@ -10,7 +10,14 @@ the class names in app/ml/class_labels.json. If you change your model's
 classes, update this list to match.
 
 This is idempotent: re-running it will skip diseases that already exist
-(matched by disease_name), so it's safe to run multiple times.
+(matched by the (plant_name, disease_name) pair -- NOT disease_name alone,
+since names like "healthy" are shared across many plants), so it's safe to
+run multiple times.
+
+`seed()` is also imported and called automatically from app.main's startup
+lifespan (only when the diseases table is empty), so this normally doesn't
+need to be run by hand -- it's kept here for manual/CI use and as the single
+source of truth for the seed data.
 """
 
 from app.database.base import Base
@@ -60,21 +67,40 @@ DISEASES = [
 ]
 
 
-def seed():
+def seed(db=None):
+    """
+    Insert any DISEASES entries not already present, matched on the
+    (plant_name, disease_name) pair. Safe to call repeatedly.
+
+    Accepts an optional existing session (used by app.main's startup
+    lifespan); opens and closes its own session otherwise.
+    """
     Base.metadata.create_all(bind=engine)
-    db = SessionLocal()
+
+    owns_session = db is None
+    if owns_session:
+        db = SessionLocal()
     try:
         added = 0
         for entry in DISEASES:
-            exists = db.query(Disease).filter(Disease.disease_name == entry["disease_name"]).first()
+            exists = (
+                db.query(Disease)
+                .filter(
+                    Disease.plant_name == entry["plant_name"],
+                    Disease.disease_name == entry["disease_name"],
+                )
+                .first()
+            )
             if exists:
                 continue
             db.add(Disease(**entry))
             added += 1
         db.commit()
         print(f"Seed complete. Added {added} new disease record(s) (skipped {len(DISEASES) - added} already present).")
+        return added
     finally:
-        db.close()
+        if owns_session:
+            db.close()
 
 
 if __name__ == "__main__":

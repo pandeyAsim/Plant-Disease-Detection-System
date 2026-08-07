@@ -16,15 +16,18 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
-from app.database.session import engine
+from app.database.session import engine, SessionLocal
 from app.database.base import Base
 
 # Import models so they are registered on Base.metadata before create_all()
 from app.models import user, disease, prediction  # noqa: F401
+from app.models.disease import Disease
 
 from app.services.ml_service import ml_service
 
-from app.routers import auth, predict, history, diseases
+from app.routers import auth, predict, history, diseases, gallery
+
+from seed_diseases import seed as seed_diseases
 
 
 @asynccontextmanager
@@ -33,10 +36,21 @@ async def lifespan(app: FastAPI):
     Application lifespan handler.
 
     Runs once on startup (before requests are served) and once on shutdown.
-    Used here to create DB tables and load the ML model exactly once.
+    Used here to create DB tables, seed reference data, and load the ML
+    model exactly once.
     """
     # Create tables if they don't already exist
     Base.metadata.create_all(bind=engine)
+
+    # Seed the disease knowledge base, but only if it's empty -- avoids a
+    # DB round-trip through the full seed list on every restart once the
+    # table has been populated.
+    db = SessionLocal()
+    try:
+        if db.query(Disease).count() == 0:
+            seed_diseases(db=db)
+    finally:
+        db.close()
 
     # Load the trained Keras model into memory (single load, reused for all requests)
     ml_service.load_model()
@@ -76,6 +90,7 @@ app.include_router(auth.router)
 app.include_router(predict.router)
 app.include_router(history.router)
 app.include_router(diseases.router)
+app.include_router(gallery.router)
 
 
 @app.get("/", tags=["Health"])

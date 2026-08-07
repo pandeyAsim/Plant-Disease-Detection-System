@@ -15,6 +15,13 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, ""),
       },
+      // Prediction image URLs (image_path from the API, e.g. "/uploads/x.jpg")
+      // are relative and point at the backend, not this dev server — proxy
+      // them the same way so <img> tags resolve locally.
+      "/uploads": {
+        target: "http://localhost:8000",
+        changeOrigin: true,
+      },
     },
   },
 });

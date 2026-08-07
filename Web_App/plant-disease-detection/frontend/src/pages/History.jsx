@@ -3,10 +3,9 @@ import { FiTrash2, FiInbox } from "react-icons/fi";
 import toast from "react-hot-toast";
 
 import { getHistory, deletePrediction } from "../services/predictionService";
+import { resolveImageUrl } from "../utils/imageUrl";
 import Spinner from "../components/Spinner.jsx";
 import Card from "../components/Card.jsx";
-
-const API_ORIGIN = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
 
 function formatDate(dateString) {
   return new Date(dateString).toLocaleDateString(undefined, {
@@ -83,11 +82,13 @@ export default function History() {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((item) => (
               <Card key={item.id} className="!p-0 overflow-hidden">
-                <img
-                  src={`${API_ORIGIN}/${item.image_path}`}
-                  alt={item.disease_name}
-                  className="h-40 w-full object-cover bg-canopy-50"
-                />
+                {resolveImageUrl(item.image_path) && (
+                  <img
+                    src={resolveImageUrl(item.image_path)}
+                    alt={item.disease_name}
+                    className="h-40 w-full object-cover bg-canopy-50"
+                  />
+                )}
                 <div className="p-4">
                   <div className="flex items-start justify-between gap-2">
                     <div>

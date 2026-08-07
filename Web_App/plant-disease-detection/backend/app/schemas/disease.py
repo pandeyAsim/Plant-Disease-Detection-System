@@ -1,4 +1,3 @@
-"""Pydantic schemas for disease information."""
 
 from pydantic import BaseModel, ConfigDict
 

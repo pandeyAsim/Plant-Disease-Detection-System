@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   FiUploadCloud,
@@ -9,6 +9,8 @@ import {
   FiArrowRight,
 } from "react-icons/fi";
 import { useAuth } from "../context/AuthContext.jsx";
+import { getRandomGalleryImage } from "../services/predictionService";
+import { resolveImageUrl } from "../utils/imageUrl";
 import Card from "../components/Card.jsx";
 
 const FEATURES = [
@@ -43,6 +45,25 @@ const STEPS = [
 
 export default function Home() {
   const { isAuthenticated } = useAuth();
+  const [heroImage, setHeroImage] = useState(null);
+
+  // Pull one random uploaded leaf photo for the hero preview. Runs once per
+  // page load/refresh, so a different image shows each time. Silently
+  // falls back to the gradient placeholder if there are no predictions yet
+  // (e.g. a brand-new deployment) rather than showing a broken image.
+  useEffect(() => {
+    let cancelled = false;
+    getRandomGalleryImage()
+      .then((data) => {
+        if (!cancelled) setHeroImage(resolveImageUrl(data.image_path));
+      })
+      .catch(() => {
+        /* no predictions yet -- keep the gradient placeholder */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   return (
     <div>
@@ -75,7 +96,15 @@ export default function Home() {
               <div className="flex items-center gap-2 text-sm text-canopy-100/70">
                 <FiUploadCloud className="h-4 w-4" /> leaf_sample.jpg
               </div>
-              <div className="mt-4 aspect-square rounded-2xl bg-gradient-to-br from-canopy-700 to-canopy-500" />
+              <div className="mt-4 aspect-square overflow-hidden rounded-2xl bg-gradient-to-br from-canopy-700 to-canopy-500">
+                {heroImage && (
+                  <img
+                    src={heroImage}
+                    alt="Sample leaf diagnosis"
+                    className="h-full w-full object-cover"
+                  />
+                )}
+              </div>
               <div className="mt-4 space-y-2">
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-canopy-100/70">Diagnosis</span>
