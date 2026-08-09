@@ -43,27 +43,42 @@ const STEPS = [
   { stage: "Act", detail: "Follow the treatment and prevention guidance to protect the rest of the crop." },
 ];
 
+const DEFAULT_HERO = {
+  filename: "leaf_sample.jpg",
+  label: "Tomato — Early blight",
+  confidence: 93,
+};
+
 export default function Home() {
   const { isAuthenticated } = useAuth();
   const [heroImage, setHeroImage] = useState(null);
+  const [heroLabel, setHeroLabel] = useState(null); // { label, confidence } once loaded
 
-  // Pull one random uploaded leaf photo for the hero preview. Runs once per
-  // page load/refresh, so a different image shows each time. Silently
-  // falls back to the gradient placeholder if there are no predictions yet
-  // (e.g. a brand-new deployment) rather than showing a broken image.
+  // Pull one random uploaded leaf photo + its diagnosis for the hero
+  // preview. Runs once per page load/refresh, so a different one shows
+  // each time. Silently keeps the default placeholder text/gradient if
+  // there are no predictions yet (e.g. a brand-new deployment) rather than
+  // showing a broken image or blank label.
   useEffect(() => {
     let cancelled = false;
     getRandomGalleryImage()
       .then((data) => {
-        if (!cancelled) setHeroImage(resolveImageUrl(data.image_path));
+        if (cancelled) return;
+        setHeroImage(resolveImageUrl(data.image_path));
+        setHeroLabel({
+          label: `${data.plant_name} — ${data.disease_name}`,
+          confidence: Math.round(data.confidence),
+        });
       })
       .catch(() => {
-        /* no predictions yet -- keep the gradient placeholder */
+        /* no predictions yet -- keep the default placeholder */
       });
     return () => {
       cancelled = true;
     };
   }, []);
+
+  const heroText = heroLabel ?? { label: DEFAULT_HERO.label, confidence: DEFAULT_HERO.confidence };
 
   return (
     <div>
@@ -94,7 +109,7 @@ export default function Home() {
           <div className="relative animate-fade-up [animation-delay:150ms]">
             <div className="mx-auto max-w-sm rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur">
               <div className="flex items-center gap-2 text-sm text-canopy-100/70">
-                <FiUploadCloud className="h-4 w-4" /> leaf_sample.jpg
+                <FiUploadCloud className="h-4 w-4" /> {DEFAULT_HERO.filename}
               </div>
               <div className="mt-4 aspect-square overflow-hidden rounded-2xl bg-gradient-to-br from-canopy-700 to-canopy-500">
                 {heroImage && (
@@ -108,12 +123,15 @@ export default function Home() {
               <div className="mt-4 space-y-2">
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-canopy-100/70">Diagnosis</span>
-                  <span className="font-semibold text-white">Tomato — Early blight</span>
+                  <span className="font-semibold text-white">{heroText.label}</span>
                 </div>
                 <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
-                  <div className="h-full w-[93%] origin-left animate-grow-in rounded-full bg-canopy-300" />
+                  <div
+                    className="h-full origin-left animate-grow-in rounded-full bg-canopy-300"
+                    style={{ width: `${heroText.confidence}%` }}
+                  />
                 </div>
-                <div className="text-right text-xs text-canopy-100/60">93% confidence</div>
+                <div className="text-right text-xs text-canopy-100/60">{heroText.confidence}% confidence</div>
               </div>
             </div>
           </div>

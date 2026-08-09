@@ -7,12 +7,15 @@ class RandomImageResponse(BaseModel):
     """
     Response for GET /gallery/random-image.
 
-    Deliberately minimal: only the image path is exposed. This endpoint is
-    public/unauthenticated (used on the marketing landing page), so it must
-    never leak who uploaded the image, what it was diagnosed as, or any
-    other prediction detail.
+    Deliberately minimal: only the image and its diagnosis label/confidence
+    are exposed. This endpoint is public/unauthenticated (used on the
+    marketing landing page), so it must never leak who uploaded the image
+    or any other account/user detail.
     """
 
     model_config = ConfigDict(from_attributes=True)
 
     image_path: str
+    plant_name: str
+    disease_name: str
+    confidence: float

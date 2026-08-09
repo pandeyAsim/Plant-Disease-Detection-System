@@ -110,7 +110,6 @@ class MLService:
 
         input_tensor = self._preprocess(image_bytes)
         predictions = self._model.predict(input_tensor, verbose=0)[0]  # shape: (num_classes,)
-
         predicted_index = int(np.argmax(predictions))
         confidence = float(predictions[predicted_index]) * 100.0
 
